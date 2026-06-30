@@ -66,6 +66,32 @@ export default function CreatorDashboard() {
 
   const { profile, analytics: stats } = analytics;
 
+  const handleExportCSV = () => {
+    const csvRows = [
+      ["Metric", "Value", "Notes"],
+      ["Creator Full Name", profile.fullName, ""],
+      ["Username", `@${profile.username}`, ""],
+      ["Creator Badge", profile.creatorBadge, `Level ${profile.creatorLevel}`],
+      ["Verified Status", profile.isVerified ? "Yes (Blue Tick Active)" : "No", ""],
+      ["Follower Growth", stats.followerGrowth, "+12% vs last month"],
+      ["Watch Time (Hours)", `${stats.watchTimeHrs} hrs`, "High retention rate"],
+      ["Estimated Gross Earnings", `$${stats.monthlyEarnings.toFixed(2)}`, "Ad Share + Gift Conversions"],
+      ["Tax Allocation (Withheld)", `$${stats.taxWithheld.toFixed(2)}`, "15% TDS compliant deduction"],
+      ["Net Payout Balance", `$${(stats.monthlyEarnings - stats.taxWithheld).toFixed(2)}`, "Available for direct withdrawal"],
+    ];
+
+    const csvContent = "data:text/csv;charset=utf-8," 
+      + csvRows.map(e => e.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")).join("\n");
+    
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${profile.username}_june_2026_earnings_report.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="flex-1 bg-slate-950 p-4 md:p-8 flex flex-col gap-6 max-w-6xl mx-auto pb-24 md:pb-8">
       {/* Header card */}
@@ -83,10 +109,10 @@ export default function CreatorDashboard() {
         </div>
 
         <button
-          onClick={() => alert("Simulating download of full June 2026 Earnings & Tax Report (PDF format).")}
-          className="bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+          onClick={handleExportCSV}
+          className="bg-slate-800 hover:bg-slate-750 text-slate-300 text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-1.5 transition-all cursor-pointer active:scale-95"
         >
-          <Download className="w-4 h-4" /> Export June Report
+          <Download className="w-4 h-4 text-emerald-400" /> Export June Report (CSV)
         </button>
       </div>
 

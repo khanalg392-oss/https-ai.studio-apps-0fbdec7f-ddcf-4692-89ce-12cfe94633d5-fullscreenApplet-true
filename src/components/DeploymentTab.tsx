@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { Terminal, ShieldCheck, Cpu, Code2, BookOpen, Copy, Check } from "lucide-react";
+import { Terminal, ShieldCheck, Cpu, Code2, BookOpen, Copy, Check, Download, FolderArchive } from "lucide-react";
+import JSZip from "jszip";
 
 export default function DeploymentTab() {
   const [activeCodeTab, setActiveCodeTab] = useState<"docker" | "cicd" | "firestore" | "flutter" | "guide">("docker");
   const [copied, setCopied] = useState(false);
+  const [isZipping, setIsZipping] = useState(false);
 
   const handleCopy = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -141,16 +143,88 @@ To support sub-second delay, deploy a WebRTC/SFU cluster (using Kurento, Janus, 
     }
   };
 
+  const getFileName = () => {
+    switch (activeCodeTab) {
+      case "docker": return "Dockerfile";
+      case "cicd": return "deploy.yml";
+      case "firestore": return "firestore.rules";
+      case "flutter": return "live_stream.dart";
+      case "guide": return "PLAYBOOK.md";
+      default: return "blueprint_code";
+    }
+  };
+
+  const handleDownloadFile = () => {
+    const code = getCode();
+    const filename = getFileName();
+    const blob = new Blob([code], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadZip = async () => {
+    setIsZipping(true);
+    try {
+      const zip = new JSZip();
+      zip.file("Dockerfile", DOCKER_CODE);
+      zip.file(".github/workflows/deploy.yml", CICD_CODE);
+      zip.file("firestore.rules", FIRESTORE_CODE);
+      zip.file("lib/models/live_stream.dart", FLUTTER_CODE);
+      zip.file("PLAYBOOK.md", GUIDE_TEXT);
+      
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(content);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "neplive-devops-blueprints.zip";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error("Zipping error:", err);
+    } finally {
+      setIsZipping(false);
+    }
+  };
+
   return (
     <div className="flex-1 bg-slate-950 p-4 md:p-8 flex flex-col gap-6 max-w-6xl mx-auto pb-24 md:pb-8">
       {/* Banner */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6">
-        <h2 className="text-lg font-display font-extrabold text-white flex items-center gap-2">
-          <Terminal className="w-5.5 h-5.5 text-rose-500 animate-pulse" /> DevOps Production Blueprints
-        </h2>
-        <p className="text-xs text-slate-400 mt-1">
-          Production scripts, infrastructure configurations, and Flutter mobile Dart model structures.
-        </p>
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-display font-extrabold text-white flex items-center gap-2">
+            <Terminal className="w-5.5 h-5.5 text-rose-500 animate-pulse" /> DevOps Production Blueprints
+          </h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Production scripts, infrastructure configurations, and Flutter mobile Dart structures.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            onClick={handleDownloadZip}
+            disabled={isZipping}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-4 py-3 rounded-2xl flex items-center justify-center gap-1.5 transition-all cursor-pointer active:scale-95 disabled:pointer-events-none"
+          >
+            <FolderArchive className="w-4 h-4 text-rose-400" /> {isZipping ? "Zipping..." : "Blueprints ZIP"}
+          </button>
+
+          <a
+            href="/api/admin/export-project"
+            download="neplive-plus-codebase.zip"
+            className="bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs font-black px-5 py-3 rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-rose-500/15 active:scale-95"
+            title="Download the complete interactive React + Express source code of NepLive+ as a standard ZIP file"
+          >
+            <Download className="w-4 h-4" /> Download Full Source Code (.ZIP)
+          </a>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
@@ -205,20 +279,30 @@ To support sub-second delay, deploy a WebRTC/SFU cluster (using Kurento, Janus, 
               File: {activeCodeTab === "guide" ? "PLAYBOOK.md" : activeCodeTab === "docker" ? "Dockerfile" : "blueprint_code"}
             </span>
 
-            <button
-              onClick={() => handleCopy(getCode())}
-              className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4.5 h-4.5 text-emerald-400" /> Copied!
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" /> Copy Snippet
-                </>
-              )}
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleDownloadFile}
+                className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition-all active:scale-95"
+                title={`Download ${getFileName()}`}
+              >
+                <Download className="w-3.5 h-3.5 text-rose-400" /> Download File
+              </button>
+
+              <button
+                onClick={() => handleCopy(getCode())}
+                className="text-xs text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-lg transition-all active:scale-95"
+              >
+                {copied ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-400" /> Copied!
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3.5 h-3.5" /> Copy Snippet
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 overflow-y-auto font-mono text-xs text-slate-300 leading-relaxed bg-slate-950 p-4 rounded-2xl border border-slate-800/40">

@@ -3,6 +3,8 @@ import path from "path";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
+import fs from "fs";
+import JSZip from "jszip";
 
 dotenv.config();
 
@@ -923,6 +925,55 @@ app.post("/api/ai/moderate", async (req, res) => {
     }
   } catch (err) {
     res.json({ isSafe: true, reason: "" });
+  }
+});
+
+
+// Helper to recursively package the workspace for full codebase downloads
+function addFolderToZip(folderPath: string, zipInstance: JSZip, relativePath: string = "") {
+  try {
+    const items = fs.readdirSync(folderPath);
+    for (const item of items) {
+      if ([
+        "node_modules", 
+        ".git", 
+        "dist", 
+        "build", 
+        ".next", 
+        "coverage", 
+        ".env", 
+        "package-lock.json"
+      ].includes(item)) {
+        continue;
+      }
+      const fullPath = path.join(folderPath, item);
+      const relPath = relativePath ? path.join(relativePath, item) : item;
+      const stat = fs.statSync(fullPath);
+      if (stat.isDirectory()) {
+        addFolderToZip(fullPath, zipInstance, relPath);
+      } else {
+        const fileContent = fs.readFileSync(fullPath);
+        zipInstance.file(relPath, fileContent);
+      }
+    }
+  } catch (err) {
+    console.error("Error zipping folder: " + folderPath, err);
+  }
+}
+
+app.get("/api/admin/export-project", async (req, res) => {
+  try {
+    const zip = new JSZip();
+    addFolderToZip(process.cwd(), zip);
+    
+    const content = await zip.generateAsync({ type: "nodebuffer" });
+    
+    res.setHeader("Content-Type", "application/zip");
+    res.setHeader("Content-Disposition", "attachment; filename=neplive-plus-codebase.zip");
+    res.send(content);
+  } catch (err: any) {
+    console.error("Failed to generate project ZIP:", err);
+    res.status(500).json({ error: "Failed to generate project ZIP", details: err.message });
   }
 });
 

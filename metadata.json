@@ -1,0 +1,6 @@
+{
+  "name": "NepLive+",
+  "description": "A world-class premium full-stack Super App for the global Nepali community, featuring short videos, live streaming, virtual gifts, a coin wallet, chat, marketplace, jobs, news, music, and Gemini AI features.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

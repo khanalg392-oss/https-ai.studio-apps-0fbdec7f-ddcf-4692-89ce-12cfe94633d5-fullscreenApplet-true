@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Sleek Interface Color Theme Configuration */
+  --color-dark-bg: #0A0B10;
+  --color-slate-card: #12141D;
+  --color-slate-950: #0A0B10;
+  --color-slate-900: #12141D;
+  --color-slate-800: #1C1F2E;
+  --color-slate-700: #252836;
+  --color-slate-600: #32364A;
+  --color-slate-500: #4B526D;
+  
+  --color-nepal-red: #6366F1;
+  --color-nepal-blue: #003893;
+  --color-gold-accent: #A855F7;
+
+  /* Overriding rose/red/indigo to map to signature Indigo-Purple Sleek Gradient */
+  --color-rose-600: #A855F7;
+  --color-rose-500: #6366F1;
+  --color-rose-400: #A855F7;
+  --color-red-600: #6366F1;
+  --color-red-500: #6366F1;
+  --color-indigo-600: #6366F1;
+  --color-indigo-500: #6366F1;
+}
+
+/* Custom scrollbars for a premium fit */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+
+/* Glassmorphism utility */
+.glass-effect {
+  background: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom styling for standard video streams */
+video {
+  object-fit: cover;
+}
